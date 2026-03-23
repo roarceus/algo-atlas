@@ -64,14 +64,29 @@
 
 ## Traceability
 
-*(Populated by roadmapper)*
-
-| REQ-ID | Phase |
-|--------|-------|
-| CLI-01 – CLI-05 | — |
-| CACHE-01 – CACHE-06 | — |
-| SAVE-01 – SAVE-05 | — |
-| UPDATE-01 – UPDATE-05 | — |
+| REQ-ID | Phase | Status |
+|--------|-------|--------|
+| CLI-01 | Phase 1 | Pending |
+| CLI-02 | Phase 1 | Pending |
+| CLI-03 | Phase 1 | Pending |
+| CLI-04 | Phase 1 | Pending |
+| CLI-05 | Phase 1 | Pending |
+| CACHE-01 | Phase 3 | Pending |
+| CACHE-02 | Phase 3 | Pending |
+| CACHE-03 | Phase 3 | Pending |
+| CACHE-04 | Phase 3 | Pending |
+| CACHE-05 | Phase 3 | Pending |
+| CACHE-06 | Phase 3 | Pending |
+| SAVE-01 | Phase 2 | Pending |
+| SAVE-02 | Phase 2 | Pending |
+| SAVE-03 | Phase 2 | Pending |
+| SAVE-04 | Phase 2 | Pending |
+| SAVE-05 | Phase 2 | Pending |
+| UPDATE-01 | Phase 4 | Pending |
+| UPDATE-02 | Phase 4 | Pending |
+| UPDATE-03 | Phase 4 | Pending |
+| UPDATE-04 | Phase 4 | Pending |
+| UPDATE-05 | Phase 4 | Pending |
 
 ---
 
