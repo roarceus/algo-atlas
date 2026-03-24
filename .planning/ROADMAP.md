@@ -29,7 +29,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Running `algo-atlas` with no args opens the interactive loop exactly as before (no regression)
   4. Running `algo-atlas batch`, `algo-atlas search`, and `algo-atlas status` all continue to work correctly when positional args exist on the root parser
   5. When both positional args are supplied, the tool exits after processing one problem and does not ask "process another?"
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Add url/file positional args to parser with tests
+- [ ] 01-02-PLAN.md — Thread args through workflow/main for non-interactive mode
 
 ### Phase 2: Partial Save
 **Goal**: Users can opt into saving docs even when test cases fail, with a clear warning
@@ -73,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Non-Interactive Mode | 0/TBD | Not started | - |
+| 1. Non-Interactive Mode | 0/2 | Planning complete | - |
 | 2. Partial Save | 0/TBD | Not started | - |
 | 3. Problem Caching | 0/TBD | Not started | - |
 | 4. Update Mode | 0/TBD | Not started | - |
