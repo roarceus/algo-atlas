@@ -3,7 +3,7 @@
 import json
 import sys
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -15,6 +15,7 @@ from algo_atlas.cli import (
     parse_args,
     parse_batch_file,
 )
+from algo_atlas.cli.workflows import run_workflow
 
 
 class TestParseArgs:
@@ -343,3 +344,67 @@ class TestParseBatchFile:
         items = parse_batch_file(batch_file)
 
         assert len(items) == 1
+
+
+class TestRunWorkflowNonInteractive:
+    """Tests for run_workflow() non-interactive mode."""
+
+    @patch("algo_atlas.cli.workflows.save_to_vault")
+    @patch("algo_atlas.cli.workflows.generate_docs_with_progress")
+    @patch("algo_atlas.cli.workflows.verify_solution_with_progress", return_value=True)
+    @patch("algo_atlas.cli.workflows.scrape_problem_with_progress")
+    @patch("algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass")
+    @patch("algo_atlas.cli.workflows.get_leetcode_url")
+    def test_skips_url_prompt(
+        self, mock_get_url, mock_get_code, mock_scrape, mock_verify, mock_gen, mock_save
+    ):
+        """URL positional bypasses get_leetcode_url prompt."""
+        mock_scrape.return_value = MagicMock(number=1, title="Two Sum")
+        mock_gen.return_value = "# Doc"
+        mock_save.return_value = True
+        logger = MagicMock()
+
+        run_workflow(
+            logger,
+            Path("/fake/vault"),
+            url="https://leetcode.com/problems/two-sum/",
+            file=None,
+            non_interactive=True,
+        )
+        mock_get_url.assert_not_called()
+
+    def test_file_not_found_returns_false(self, tmp_path):
+        """Non-interactive mode with nonexistent file returns False."""
+        logger = MagicMock()
+
+        with patch("algo_atlas.cli.workflows.scrape_problem_with_progress") as mock_scrape:
+            mock_scrape.return_value = MagicMock(number=1, title="Two Sum")
+            result = run_workflow(
+                logger,
+                tmp_path,
+                url="https://leetcode.com/problems/two-sum/",
+                file=str(tmp_path / "nonexistent.py"),
+                non_interactive=True,
+            )
+        assert result is False
+
+    @patch("algo_atlas.cli.workflows.generate_docs_with_progress", return_value="# Doc")
+    @patch("algo_atlas.cli.workflows.verify_solution_with_progress", return_value=False)
+    @patch("algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass")
+    @patch("algo_atlas.cli.workflows.scrape_problem_with_progress")
+    def test_confirm_suppressed_on_verification_failure(
+        self, mock_scrape, mock_get_code, mock_verify, mock_gen
+    ):
+        """Non-interactive mode returns False on verification failure without confirm."""
+        mock_scrape.return_value = MagicMock(number=1, title="Two Sum")
+        logger = MagicMock()
+
+        result = run_workflow(
+            logger,
+            Path("/fake/vault"),
+            url="https://leetcode.com/problems/two-sum/",
+            file=None,
+            non_interactive=True,
+        )
+        assert result is False
+        logger.confirm.assert_not_called()
