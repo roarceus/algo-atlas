@@ -33,6 +33,13 @@ from algo_atlas.utils.file_manager import (
     update_vault_readme,
     validate_vault_repo,
 )
+from algo_atlas.cli.args import parse_args
+from algo_atlas.cli.input_handlers import (
+    get_language_choice,
+    get_leetcode_url,
+    get_solution_code,
+    startup_checks,
+)
 from algo_atlas.utils.logger import get_logger
 
 
@@ -363,6 +370,9 @@ def run_workflow(
     vault_path: Optional[Path],
     dry_run: bool = False,
     language: Optional[str] = None,
+    url: Optional[str] = None,
+    file: Optional[str] = None,
+    non_interactive: bool = False,
 ) -> bool:
     """Run the main workflow for one problem.
 
@@ -371,14 +381,17 @@ def run_workflow(
         vault_path: Path to vault (None if dry-run).
         dry_run: If True, preview output without saving.
         language: Language slug. Defaults to Python when None.
+        url: Pre-supplied URL (bypasses prompt). None for interactive.
+        file: Pre-supplied solution file path (bypasses prompt).
+            None for interactive.
+        non_interactive: If True, suppress confirm() prompts and auto-fail.
 
     Returns:
         True if workflow completed successfully.
     """
-    from algo_atlas.cli.input_handlers import get_leetcode_url, get_solution_code
-
-    # Get URL
-    url = get_leetcode_url(logger)
+    # Get URL — skip prompt if pre-supplied
+    if url is None:
+        url = get_leetcode_url(logger)
     if not url:
         return False
 
@@ -387,8 +400,20 @@ def run_workflow(
     if not problem:
         return False
 
-    # Get solution code
-    solution_code = get_solution_code(logger)
+    # Get solution code — skip prompt if file pre-supplied
+    if file is not None:
+        path = Path(file)
+        if not path.exists():
+            logger.error(f"File not found: {path}")
+            return False
+        try:
+            solution_code = path.read_text(encoding="utf-8")
+            logger.success(f"Loaded from: {path}")
+        except Exception as e:
+            logger.error(f"Failed to read file: {e}")
+            return False
+    else:
+        solution_code = get_solution_code(logger)
     if not solution_code:
         return False
 
@@ -396,7 +421,11 @@ def run_workflow(
     if not verify_solution_with_progress(
         logger, solution_code, problem, language=language
     ):
-        if not logger.confirm("Continue despite verification issues?", default=False):
+        if non_interactive:
+            return False
+        if not logger.confirm(
+            "Continue despite verification issues?", default=False
+        ):
             return False
 
     # Generate documentation
@@ -405,9 +434,13 @@ def run_workflow(
         if dry_run:
             logger.error("Cannot complete dry run without documentation")
             return False
+        if non_interactive:
+            return False
         if not logger.confirm("Save without documentation?", default=False):
             return False
-        documentation = f"# {problem.number}. {problem.title}\n\nDocumentation pending."
+        documentation = (
+            f"# {problem.number}. {problem.title}\n\nDocumentation pending."
+        )
 
     # Dry run: display output and exit
     if dry_run:
@@ -564,9 +597,7 @@ def run_search(logger, vault_path: Path, args: argparse.Namespace) -> None:
 
 def main():
     """Main entry point for AlgoAtlas CLI."""
-    from algo_atlas.cli.args import parse_args
     from algo_atlas.cli.batch import run_batch
-    from algo_atlas.cli.input_handlers import get_language_choice, startup_checks
 
     args = parse_args()
     logger = get_logger(verbose=getattr(args, "verbose", False))
@@ -617,6 +648,23 @@ def main():
     if not checks_passed:
         logger.error("Startup checks failed. Please fix issues above.")
         sys.exit(1)
+
+    # Non-interactive mode: positional args supplied
+    if args.url is not None:
+        success = run_workflow(
+            logger,
+            vault_path,
+            dry_run=args.dry_run,
+            language=language,
+            url=args.url,
+            file=getattr(args, "file", None),
+            non_interactive=True,
+        )
+        if not success:
+            sys.exit(1)
+        logger.blank()
+        logger.info("Goodbye!")
+        return
 
     # Main loop
     while True:
