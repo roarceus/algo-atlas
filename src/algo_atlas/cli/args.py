@@ -1,6 +1,7 @@
 """Command-line argument parsing for AlgoAtlas."""
 
 import argparse
+import sys
 
 
 def parse_args() -> argparse.Namespace:
@@ -9,6 +10,37 @@ def parse_args() -> argparse.Namespace:
     Returns:
         Parsed arguments namespace.
     """
+    # Pre-extract optional positional URL and file args before argparse sees them.
+    # This is required because Python's argparse does not allow optional root-level
+    # positionals to coexist with subparsers: tokens that don't match a known
+    # subcommand are rejected as invalid choices rather than assigned to positionals.
+    # Strategy: scan argv for a URL token (starts with 'http') and an optional
+    # following file token, strip them from argv, parse the remainder normally,
+    # then attach url/file to the resulting namespace.
+    _SUBCOMMANDS = {"batch", "search", "status"}
+    url = None
+    file = None
+    argv = sys.argv[1:]
+    stripped = []
+    idx = 0
+    while idx < len(argv):
+        token = argv[idx]
+        if token.startswith("http") and url is None:
+            # Treat as the URL positional
+            url = token
+            idx += 1
+            # Check whether the next token is the file positional
+            if (
+                idx < len(argv)
+                and not argv[idx].startswith("-")
+                and argv[idx] not in _SUBCOMMANDS
+            ):
+                file = argv[idx]
+                idx += 1
+        else:
+            stripped.append(token)
+            idx += 1
+
     parser = argparse.ArgumentParser(
         prog="algo-atlas",
         description="Generate documentation for LeetCode solutions",
@@ -107,4 +139,12 @@ def parse_args() -> argparse.Namespace:
         help="Language slug for solutions (e.g., python3, javascript). Defaults to config setting.",
     )
 
-    return parser.parse_args()
+    args = parser.parse_args(stripped)
+
+    # Attach the pre-extracted positionals. When the batch subcommand is active,
+    # args.file is already set by the batch subparser; do not overwrite it.
+    args.url = url
+    if args.command != "batch":
+        args.file = file
+
+    return args
