@@ -78,6 +78,70 @@ class TestParseArgs:
             assert args.command == "search"
             assert args.query == "two-sum"
 
+    def test_url_positional(self):
+        """Test URL-only positional arg."""
+        with patch.object(
+            sys, "argv", ["algo-atlas", "https://leetcode.com/problems/two-sum/"]
+        ):
+            args = parse_args()
+            assert args.url == "https://leetcode.com/problems/two-sum/"
+            assert args.file is None
+            assert args.command is None
+
+    def test_url_and_file_positionals(self):
+        """Test both URL and file positional args."""
+        with patch.object(
+            sys,
+            "argv",
+            ["algo-atlas", "https://leetcode.com/problems/two-sum/", "solution.py"],
+        ):
+            args = parse_args()
+            assert args.url == "https://leetcode.com/problems/two-sum/"
+            assert args.file == "solution.py"
+
+    def test_no_args_has_url_none(self):
+        """Test no args gives url=None, file=None."""
+        with patch.object(sys, "argv", ["algo-atlas"]):
+            args = parse_args()
+            assert args.url is None
+            assert args.file is None
+
+    def test_url_does_not_consume_batch(self):
+        """Test batch subcommand is not consumed as url positional."""
+        with patch.object(sys, "argv", ["algo-atlas", "batch", "batch.txt"]):
+            args = parse_args()
+            assert args.command == "batch"
+
+    def test_url_does_not_consume_search(self):
+        """Test search subcommand is not consumed as url positional."""
+        with patch.object(sys, "argv", ["algo-atlas", "search", "foo"]):
+            args = parse_args()
+            assert args.command == "search"
+            assert args.query == "foo"
+
+    def test_status_command(self):
+        """Test status subcommand still works with positional args on root."""
+        with patch.object(sys, "argv", ["algo-atlas", "status"]):
+            args = parse_args()
+            assert args.command == "status"
+
+    def test_url_with_dry_run(self):
+        """Test positional args alongside --dry-run flag."""
+        with patch.object(
+            sys,
+            "argv",
+            [
+                "algo-atlas",
+                "--dry-run",
+                "https://leetcode.com/problems/two-sum/",
+                "sol.py",
+            ],
+        ):
+            args = parse_args()
+            assert args.dry_run is True
+            assert args.url == "https://leetcode.com/problems/two-sum/"
+            assert args.file == "sol.py"
+
 
 class TestBatchItem:
     """Tests for BatchItem dataclass."""
