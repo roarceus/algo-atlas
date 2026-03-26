@@ -27,9 +27,9 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 
 ### Active
 
-- [ ] Non-interactive mode: pass URL and solution file as positional CLI args — skip all prompts
-- [ ] Problem caching: cache scraped problem data locally, skip network on re-runs for same problem
+- ✓ Non-interactive mode: pass URL and solution file as positional CLI args — skip all prompts (Validated in Phase 1: Non-Interactive Mode)
 - [ ] Partial save on test failure: save docs with warning instead of hard failing when tests don't pass
+- [ ] Problem caching: cache scraped problem data locally, skip network on re-runs for same problem
 - [ ] --update mode: re-generate and overwrite docs for a problem already in vault
 
 ### Out of Scope
@@ -44,7 +44,7 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 
 - v1.15.0 on `main` branch; vault repo at `D:\GitHub - Personal\algo-atlas-vault`
 - Project is functional but not yet in regular daily use — goal is to reach a state where it's genuinely useful as a daily habit
-- 4 identified workflow friction points that block daily adoption: (1) re-scraping known problems, (2) hard failures on test edge cases, (3) no way to update existing docs, (4) too many interactive prompts for a routine operation
+- 3 remaining workflow friction points: (1) re-scraping known problems, (2) hard failures on test edge cases, (3) no way to update existing docs — non-interactive mode (Phase 1) complete
 - Codebase map available at `.planning/codebase/` for architecture reference
 - CI via GitHub Actions; per-language PRs with semantic release conventions
 - 481 tests across 19 test files; test pattern is rigid 6-class 24-test per language
@@ -68,4 +68,4 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 | --update overwrites vault entry + re-opens PR | Consistent with existing add flow | — Pending |
 
 ---
-*Last updated: 2026-03-14 after initialization*
+*Last updated: 2026-03-26 — Phase 1 (Non-Interactive Mode) complete*
