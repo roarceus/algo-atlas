@@ -33,7 +33,13 @@ from algo_atlas.utils.file_manager import (
     update_vault_readme,
     validate_vault_repo,
 )
-from algo_atlas.cli.input_handlers import get_leetcode_url, get_solution_code
+from algo_atlas.cli.args import parse_args
+from algo_atlas.cli.input_handlers import (
+    get_language_choice,
+    get_leetcode_url,
+    get_solution_code,
+    startup_checks,
+)
 from algo_atlas.utils.logger import get_logger
 
 
@@ -591,9 +597,7 @@ def run_search(logger, vault_path: Path, args: argparse.Namespace) -> None:
 
 def main():
     """Main entry point for AlgoAtlas CLI."""
-    from algo_atlas.cli.args import parse_args
     from algo_atlas.cli.batch import run_batch
-    from algo_atlas.cli.input_handlers import get_language_choice, startup_checks
 
     args = parse_args()
     logger = get_logger(verbose=getattr(args, "verbose", False))
@@ -644,6 +648,23 @@ def main():
     if not checks_passed:
         logger.error("Startup checks failed. Please fix issues above.")
         sys.exit(1)
+
+    # Non-interactive mode: positional args supplied
+    if args.url is not None:
+        success = run_workflow(
+            logger,
+            vault_path,
+            dry_run=args.dry_run,
+            language=language,
+            url=args.url,
+            file=getattr(args, "file", None),
+            non_interactive=True,
+        )
+        if not success:
+            sys.exit(1)
+        logger.blank()
+        logger.info("Goodbye!")
+        return
 
     # Main loop
     while True:

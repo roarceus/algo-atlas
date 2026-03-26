@@ -1,5 +1,6 @@
 """Tests for the CLI module."""
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -408,3 +409,127 @@ class TestRunWorkflowNonInteractive:
         )
         assert result is False
         logger.confirm.assert_not_called()
+
+
+class TestMainNonInteractive:
+    """Tests for main() non-interactive mode (CLI-03, D-02)."""
+
+    @patch("algo_atlas.cli.workflows.parse_args")
+    @patch("algo_atlas.cli.workflows.startup_checks")
+    @patch("algo_atlas.cli.workflows.run_workflow", return_value=True)
+    @patch("algo_atlas.cli.workflows.get_language_choice", return_value="python3")
+    @patch("algo_atlas.cli.workflows.get_logger")
+    def test_success_no_loop(
+        self, mock_log, mock_lang, mock_run, mock_startup, mock_args
+    ):
+        """Non-interactive success: single call, no loop, clean exit."""
+        from algo_atlas.cli.workflows import main
+
+        mock_args.return_value = argparse.Namespace(
+            command=None,
+            url="https://leetcode.com/problems/two-sum/",
+            file="solution.py",
+            dry_run=False,
+            verbose=False,
+            language=None,
+        )
+        mock_startup.return_value = (True, Path("/fake/vault"))
+
+        main()  # should not raise
+
+        mock_run.assert_called_once()
+        call_kwargs = mock_run.call_args
+        assert (
+            call_kwargs[1].get("url")
+            == "https://leetcode.com/problems/two-sum/"
+            or call_kwargs.kwargs.get("url")
+            == "https://leetcode.com/problems/two-sum/"
+        )
+
+    @patch("algo_atlas.cli.workflows.parse_args")
+    @patch("algo_atlas.cli.workflows.startup_checks")
+    @patch("algo_atlas.cli.workflows.run_workflow", return_value=False)
+    @patch("algo_atlas.cli.workflows.get_language_choice", return_value="python3")
+    @patch("algo_atlas.cli.workflows.get_logger")
+    def test_failure_exits_1(
+        self, mock_log, mock_lang, mock_run, mock_startup, mock_args
+    ):
+        """Non-interactive failure: sys.exit(1) per D-02."""
+        from algo_atlas.cli.workflows import main
+
+        mock_args.return_value = argparse.Namespace(
+            command=None,
+            url="https://leetcode.com/problems/two-sum/",
+            file="solution.py",
+            dry_run=False,
+            verbose=False,
+            language=None,
+        )
+        mock_startup.return_value = (True, Path("/fake/vault"))
+
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+        assert exc_info.value.code == 1
+
+    @patch("algo_atlas.cli.workflows.parse_args")
+    @patch("algo_atlas.cli.workflows.startup_checks")
+    @patch("algo_atlas.cli.workflows.run_workflow", return_value=True)
+    @patch("algo_atlas.cli.workflows.get_language_choice", return_value="python3")
+    @patch("algo_atlas.cli.workflows.get_logger")
+    def test_url_only_bypasses_loop(
+        self, mock_log, mock_lang, mock_run, mock_startup, mock_args
+    ):
+        """URL-only invocation still bypasses loop per D-05."""
+        from algo_atlas.cli.workflows import main
+
+        mock_args.return_value = argparse.Namespace(
+            command=None,
+            url="https://leetcode.com/problems/two-sum/",
+            file=None,
+            dry_run=False,
+            verbose=False,
+            language=None,
+        )
+        mock_startup.return_value = (True, Path("/fake/vault"))
+
+        main()
+
+        mock_run.assert_called_once()
+        logger_instance = mock_log.return_value
+        # confirm("Process another problem?") should NOT have been called
+        for call in logger_instance.confirm.call_args_list:
+            assert "Process another" not in str(call)
+
+
+class TestMainInteractive:
+    """Tests for main() interactive mode (CLI-04)."""
+
+    @patch("algo_atlas.cli.workflows.parse_args")
+    @patch("algo_atlas.cli.workflows.startup_checks")
+    @patch("algo_atlas.cli.workflows.run_workflow", return_value=True)
+    @patch("algo_atlas.cli.workflows.get_language_choice", return_value="python3")
+    @patch("algo_atlas.cli.workflows.get_logger")
+    def test_interactive_enters_loop(
+        self, mock_log, mock_lang, mock_run, mock_startup, mock_args
+    ):
+        """Interactive mode (no positional args) enters while loop with confirm."""
+        from algo_atlas.cli.workflows import main
+
+        mock_args.return_value = argparse.Namespace(
+            command=None,
+            url=None,
+            file=None,
+            dry_run=False,
+            verbose=False,
+            language=None,
+        )
+        mock_startup.return_value = (True, Path("/fake/vault"))
+        logger_instance = mock_log.return_value
+        logger_instance.confirm.return_value = False  # Exit loop after first iter
+
+        main()
+
+        mock_run.assert_called_once()
+        logger_instance.confirm.assert_called_with(
+            "Process another problem?", default=True
+        )
