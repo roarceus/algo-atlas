@@ -2,16 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.15.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-03-24T03:08:34.631Z"
-last_activity: 2026-03-22 — Roadmap created; 4 phases derived from 21 v1 requirements
+status: Ready to plan
+stopped_at: Completed 01-non-interactive-mode 01-02-PLAN.md
+last_updated: "2026-03-26T03:35:48.398Z"
 progress:
   total_phases: 4
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 2
+  completed_plans: 2
 ---
 
 # Project State
@@ -21,16 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** Turn a solved LeetCode problem into a documented, committed vault entry with a single command — no manual steps.
-**Current focus:** Phase 1 — Non-Interactive Mode
+**Current focus:** Phase 01 — non-interactive-mode
 
 ## Current Position
 
-Phase: 1 of 4 (Non-Interactive Mode)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-03-22 — Roadmap created; 4 phases derived from 21 v1 requirements
-
-Progress: [░░░░░░░░░░] 0%
+Phase: 2
+Plan: Not started
 
 ## Performance Metrics
 
@@ -52,6 +46,8 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01-non-interactive-mode P01 | 35 | 1 tasks | 2 files |
+| Phase 01-non-interactive-mode P02 | 527079min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -64,6 +60,10 @@ Recent decisions affecting current work:
 - Cache scoped to problem slug — cache key = slug; `fetched_at` timestamp + configurable TTL for freshness
 - Partial save = save + warning, not skip — a doc with a warning is more useful than no doc
 - `--update` overwrites vault entry + `update/` branch prefix — consistent with existing add flow, avoids branch name collision
+- [Phase 01-non-interactive-mode]: Pre-process sys.argv to extract URL before argparse sees it — Python 3.14 rejects non-subcommand tokens even with nargs='?' positionals
+- [Phase 01-non-interactive-mode]: Attach url/file to namespace post-parse; skip overwriting args.file when args.command == 'batch'
+- [Phase 01-non-interactive-mode]: Module-level imports in workflows.py for testability; run_batch kept local to avoid circular import with batch.py
+- [Phase 01-non-interactive-mode]: Non-interactive gate in main() is args.url is not None — URL-only bypasses loop per D-05
 
 ### Pending Todos
 
@@ -77,6 +77,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-24T03:08:34.628Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-non-interactive-mode/01-CONTEXT.md
+Last session: 2026-03-26T03:29:45.137Z
+Stopped at: Completed 01-non-interactive-mode 01-02-PLAN.md
+Resume file: None

@@ -10,11 +10,11 @@
 
 ### CLI — Non-Interactive Mode
 
-- [ ] **CLI-01**: User can pass URL and solution file as positional args (`algo-atlas <url> <file>`) to run end-to-end without any interactive prompts
-- [ ] **CLI-02**: User can pass only URL as positional arg (`algo-atlas <url>`) to skip the URL prompt while still being prompted for solution code
-- [ ] **CLI-03**: When positional args are provided, the tool exits after processing one problem (no "process another?" loop)
-- [ ] **CLI-04**: Existing interactive mode (`algo-atlas` with no args) continues to work unchanged with no behavior regression
-- [ ] **CLI-05**: All existing subcommands (`batch`, `search`, `status`) continue to work correctly alongside root-level positional args
+- [x] **CLI-01**: User can pass URL and solution file as positional args (`algo-atlas <url> <file>`) to run end-to-end without any interactive prompts
+- [x] **CLI-02**: User can pass only URL as positional arg (`algo-atlas <url>`) to skip the URL prompt while still being prompted for solution code
+- [x] **CLI-03**: When positional args are provided, the tool exits after processing one problem (no "process another?" loop)
+- [x] **CLI-04**: Existing interactive mode (`algo-atlas` with no args) continues to work unchanged with no behavior regression
+- [x] **CLI-05**: All existing subcommands (`batch`, `search`, `status`) continue to work correctly alongside root-level positional args
 
 ### CACHE — Problem Caching
 
@@ -66,11 +66,11 @@
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| CLI-01 | Phase 1 | Pending |
-| CLI-02 | Phase 1 | Pending |
-| CLI-03 | Phase 1 | Pending |
-| CLI-04 | Phase 1 | Pending |
-| CLI-05 | Phase 1 | Pending |
+| CLI-01 | Phase 1 | Complete |
+| CLI-02 | Phase 1 | Complete |
+| CLI-03 | Phase 1 | Complete |
+| CLI-04 | Phase 1 | Complete |
+| CLI-05 | Phase 1 | Complete |
 | CACHE-01 | Phase 3 | Pending |
 | CACHE-02 | Phase 3 | Pending |
 | CACHE-03 | Phase 3 | Pending |

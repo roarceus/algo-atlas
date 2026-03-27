@@ -12,7 +12,7 @@ This milestone removes four workflow friction points that block daily adoption o
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Non-Interactive Mode** - Positional CLI args so the tool runs end-to-end without any prompts
+- [x] **Phase 1: Non-Interactive Mode** - Positional CLI args so the tool runs end-to-end without any prompts (completed 2026-03-26)
 - [ ] **Phase 2: Partial Save** - Save docs with a warning when tests fail instead of hard-aborting
 - [ ] **Phase 3: Problem Caching** - Cache scraped problem data locally to skip the network on re-runs
 - [ ] **Phase 4: Update Mode** - Re-generate and overwrite vault docs for an already-documented problem
@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Add url/file positional args to parser with tests
+- [x] 01-01-PLAN.md — Add url/file positional args to parser with tests
 - [ ] 01-02-PLAN.md — Thread args through workflow/main for non-interactive mode
 
 ### Phase 2: Partial Save
@@ -77,7 +77,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Non-Interactive Mode | 0/2 | Planning complete | - |
+| 1. Non-Interactive Mode | 1/2 | Complete    | 2026-03-26 |
 | 2. Partial Save | 0/TBD | Not started | - |
 | 3. Problem Caching | 0/TBD | Not started | - |
 | 4. Update Mode | 0/TBD | Not started | - |
