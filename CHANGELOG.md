@@ -2,6 +2,72 @@
 
 <!-- version list -->
 
+## v1.16.0 (2026-03-27)
+
+### Chores
+
+- Add project config
+  ([`aa7d76c`](https://github.com/roarceus/algo-atlas/commit/aa7d76c2124e4c400524ead3515587e71a8e405f))
+
+- Update gitignore
+  ([`d18a75c`](https://github.com/roarceus/algo-atlas/commit/d18a75c8174cf4b745a7767819dab99ed35c6129))
+
+### Documentation
+
+- Add GSD planning and codebase map
+  ([`ddc5b31`](https://github.com/roarceus/algo-atlas/commit/ddc5b31f8f61e918b99e3ce590833acae5059d5e))
+
+- Complete project research
+  ([`c913154`](https://github.com/roarceus/algo-atlas/commit/c913154d771aa806fe57ed83aa0f85bb3909662c))
+
+- Create roadmap (4 phases)
+  ([`b9dae8f`](https://github.com/roarceus/algo-atlas/commit/b9dae8fb793d807684397ac070be8a68138c2431))
+
+- Define v1 requirements
+  ([`6cccea5`](https://github.com/roarceus/algo-atlas/commit/6cccea523cef6e5f2f8c3cbc03604c2fbeddf03a))
+
+- **01**: Capture phase context
+  ([`c8706ac`](https://github.com/roarceus/algo-atlas/commit/c8706acefeebcc79f3bc14a4e889456902db5127))
+
+- **01**: Create phase plan
+  ([`2d41af5`](https://github.com/roarceus/algo-atlas/commit/2d41af52dd77c9bb3596f6c455ea21c84567320d))
+
+- **01**: Update state after phase 1 planning
+  ([`194b81c`](https://github.com/roarceus/algo-atlas/commit/194b81cff19a26245bf6ed4f6d5936c5d43d04d5))
+
+- **01-01**: Complete parse_args() positional args plan
+  ([`792a3ec`](https://github.com/roarceus/algo-atlas/commit/792a3ece6c25a3c504539e899f27a1dcb4fd9464))
+
+- **01-01**: Complete parse_args() positional args plan
+  ([`25ce022`](https://github.com/roarceus/algo-atlas/commit/25ce022fa9a054ed4985b1a549124c6ab8dbe0d2))
+
+- **01-02**: Complete non-interactive workflow integration plan
+  ([`b037dd1`](https://github.com/roarceus/algo-atlas/commit/b037dd18e33ba60a3663ba09bb04dfea8141c977))
+
+- **phase-1**: Add research and validation strategy
+  ([`a783d59`](https://github.com/roarceus/algo-atlas/commit/a783d598225e4f73c1ec529f4107fc6be927e89d))
+
+- **phase-1**: Complete phase execution
+  ([`b3a6a0f`](https://github.com/roarceus/algo-atlas/commit/b3a6a0fdd3434229975bd7fcf7d5d99d3c09822e))
+
+- **phase-1**: Evolve PROJECT.md after phase completion
+  ([`3dd68ac`](https://github.com/roarceus/algo-atlas/commit/3dd68acdc3047dd37f4f1727c97a64fae99012ee))
+
+### Features
+
+- **01-01**: Add url and file positional args to parse_args()
+  ([`369b58b`](https://github.com/roarceus/algo-atlas/commit/369b58b3aa5430bf65a4894fc05f5576a127a84a))
+
+- **01-01**: Add url and file positional args to parse_args()
+  ([`d6c1fed`](https://github.com/roarceus/algo-atlas/commit/d6c1fed0db3c775dd01c790fa9f629bc2fae0052))
+
+- **01-02**: Add non-interactive loop bypass and sys.exit(1) to main() with tests
+  ([`0e32d74`](https://github.com/roarceus/algo-atlas/commit/0e32d74063cf1117edfcf093ee6ce982b5974935))
+
+- **01-02**: Thread url/file/non_interactive through run_workflow() with tests
+  ([`f0050c8`](https://github.com/roarceus/algo-atlas/commit/f0050c8d71000f695c3eb31ef6214e43cf2175e6))
+
+
 ## v1.15.0 (2026-03-12)
 
 ### Code Style
