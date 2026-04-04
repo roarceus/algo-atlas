@@ -67,6 +67,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Language slug for solution (e.g., python3, javascript). Defaults to config setting.",
     )
+    parser.add_argument(
+        "--partial-save",
+        action="store_true",
+        help="Save docs to vault even when test cases fail, with a warning",
+    )
 
     # Status subcommand
     subparsers.add_parser(
@@ -131,6 +136,11 @@ def parse_args() -> argparse.Namespace:
         "--continue-on-error",
         action="store_true",
         help="Continue processing remaining items if one fails",
+    )
+    batch_parser.add_argument(
+        "--partial-save",
+        action="store_true",
+        help="Save docs to vault even when test cases fail, with a warning",
     )
     batch_parser.add_argument(
         "-l",

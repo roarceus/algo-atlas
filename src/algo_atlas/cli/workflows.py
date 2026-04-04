@@ -12,7 +12,7 @@ from algo_atlas.core.generator import (
     generate_expected_outputs,
 )
 from algo_atlas.core.scraper import ProblemData, scrape_problem
-from algo_atlas.core.verifier import verify_solution
+from algo_atlas.core.verifier import VerificationResult, verify_solution
 from algo_atlas.utils.file_manager import (
     check_gh_installed,
     check_problem_exists,
@@ -79,7 +79,7 @@ def verify_solution_with_progress(
     solution_code: str,
     problem: ProblemData,
     language: Optional[str] = None,
-) -> bool:
+) -> "VerificationResult":
     """Verify solution with progress indication.
 
     Args:
@@ -89,7 +89,7 @@ def verify_solution_with_progress(
         language: Language slug. Defaults to Python when None.
 
     Returns:
-        True if verification passed, False otherwise.
+        VerificationResult with complete verification status.
     """
     logger.blank()
 
@@ -110,9 +110,9 @@ def verify_solution_with_progress(
 
     if not result.syntax_valid:
         logger.error(f"Syntax error: {result.syntax_error}")
-        return False
 
-    logger.success("Syntax valid")
+    if result.syntax_valid:
+        logger.success("Syntax valid")
 
     if result.tests_run > 0:
         if result.all_passed:
@@ -129,13 +129,15 @@ def verify_solution_with_progress(
                     if tr.error:
                         logger.error(f"    Error: {tr.error}")
 
-    return result.syntax_valid
+    return result
 
 
 def generate_docs_with_progress(
     logger,
     problem: ProblemData,
     solution_code: str,
+    tests_passed: Optional[int] = None,
+    tests_run: Optional[int] = None,
 ) -> Optional[str]:
     """Generate documentation with progress indication.
 
@@ -143,6 +145,8 @@ def generate_docs_with_progress(
         logger: Logger instance.
         problem: Problem data.
         solution_code: Solution code.
+        tests_passed: Number of tests passed (for partial-save banner).
+        tests_run: Total tests run (for partial-save banner).
 
     Returns:
         Generated markdown or None if failed.
@@ -154,7 +158,9 @@ def generate_docs_with_progress(
 
     if result.success and result.content:
         logger.success("Documentation generated")
-        return build_readme_content(problem, result.content)
+        return build_readme_content(
+            problem, result.content, tests_passed=tests_passed, tests_run=tests_run
+        )
     else:
         logger.error(f"Generation failed: {result.error}")
         return None
@@ -373,6 +379,7 @@ def run_workflow(
     url: Optional[str] = None,
     file: Optional[str] = None,
     non_interactive: bool = False,
+    partial_save: bool = False,
 ) -> bool:
     """Run the main workflow for one problem.
 
@@ -385,6 +392,7 @@ def run_workflow(
         file: Pre-supplied solution file path (bypasses prompt).
             None for interactive.
         non_interactive: If True, suppress confirm() prompts and auto-fail.
+        partial_save: If True, save docs with warning when tests fail (SAVE-01/02).
 
     Returns:
         True if workflow completed successfully.
@@ -418,18 +426,51 @@ def run_workflow(
         return False
 
     # Verify solution
-    if not verify_solution_with_progress(
+    verification = verify_solution_with_progress(
         logger, solution_code, problem, language=language
-    ):
+    )
+
+    if not verification.syntax_valid:
+        # Syntax errors ALWAYS hard-abort regardless of --partial-save (SAVE-04)
         if non_interactive:
             return False
         if not logger.confirm(
-            "Continue despite verification issues?", default=False
+            "Continue despite syntax errors?", default=False
         ):
             return False
 
+    if not verification.all_passed and verification.tests_run > 0:
+        if not partial_save:
+            # Default: hard-abort on test failure (SAVE-01)
+            if non_interactive:
+                return False
+            if not logger.confirm(
+                "Continue despite test failures?", default=False
+            ):
+                return False
+        else:
+            # --partial-save active: continue with warning (SAVE-02)
+            logger.warning(
+                f"Partial save: {verification.tests_passed}/{verification.tests_run} "
+                f"test cases passed \u2014 saving with warning"
+            )
+
+    # Determine if partial save counts should be threaded to README banner
+    is_partial = (
+        partial_save
+        and verification.syntax_valid
+        and not verification.all_passed
+        and verification.tests_run > 0
+    )
+
     # Generate documentation
-    documentation = generate_docs_with_progress(logger, problem, solution_code)
+    documentation = generate_docs_with_progress(
+        logger,
+        problem,
+        solution_code,
+        tests_passed=verification.tests_passed if is_partial else None,
+        tests_run=verification.tests_run if is_partial else None,
+    )
     if not documentation:
         if dry_run:
             logger.error("Cannot complete dry run without documentation")
@@ -659,6 +700,7 @@ def main():
             url=args.url,
             file=getattr(args, "file", None),
             non_interactive=True,
+            partial_save=getattr(args, "partial_save", False),
         )
         if not success:
             sys.exit(1)
@@ -669,7 +711,13 @@ def main():
     # Main loop
     while True:
         try:
-            run_workflow(logger, vault_path, dry_run=args.dry_run, language=language)
+            run_workflow(
+                logger,
+                vault_path,
+                dry_run=args.dry_run,
+                language=language,
+                partial_save=getattr(args, "partial_save", False),
+            )
 
             logger.blank()
             if not logger.confirm("Process another problem?", default=True):
