@@ -13,7 +13,7 @@ This milestone removes four workflow friction points that block daily adoption o
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Non-Interactive Mode** - Positional CLI args so the tool runs end-to-end without any prompts (completed 2026-03-26)
-- [ ] **Phase 2: Partial Save** - Save docs with a warning when tests fail instead of hard-aborting
+- [x] **Phase 2: Partial Save** - Save docs with a warning when tests fail instead of hard-aborting (completed 2026-04-04)
 - [ ] **Phase 3: Problem Caching** - Cache scraped problem data locally to skip the network on re-runs
 - [ ] **Phase 4: Update Mode** - Re-generate and overwrite vault docs for an already-documented problem
 
@@ -49,7 +49,7 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md — Core partial-save logic: flag, verify return type, workflow control flow, README banner
-- [ ] 02-02-PLAN.md — Batch path: BatchResult extension, three-state summary display
+- [x] 02-02-PLAN.md — Batch path: BatchResult extension, three-state summary display
 
 ### Phase 3: Problem Caching
 **Goal**: Users avoid a network round-trip to LeetCode when re-running a problem they have already scraped
@@ -82,6 +82,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Non-Interactive Mode | 1/2 | Complete    | 2026-03-26 |
-| 2. Partial Save | 0/TBD | Not started | - |
+| 2. Partial Save | 2/2 | Complete   | 2026-04-04 |
 | 3. Problem Caching | 0/TBD | Not started | - |
 | 4. Update Mode | 0/TBD | Not started | - |
