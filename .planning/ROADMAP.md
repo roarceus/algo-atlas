@@ -45,7 +45,11 @@ Plans:
   3. A syntax error causes a hard failure regardless of whether `--partial-save` is set
   4. Generated documentation for a partial save includes a visible "N/M test cases passed" note
   5. Batch mode summary output shows three distinct outcome states: full success, partial save, and full failure
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [x] 02-01-PLAN.md — Core partial-save logic: flag, verify return type, workflow control flow, README banner
+- [ ] 02-02-PLAN.md — Batch path: BatchResult extension, three-state summary display
 
 ### Phase 3: Problem Caching
 **Goal**: Users avoid a network round-trip to LeetCode when re-running a problem they have already scraped

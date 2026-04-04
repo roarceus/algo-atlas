@@ -27,10 +27,10 @@
 
 ### SAVE — Partial Save on Test Failure
 
-- [ ] **SAVE-01**: User can opt into partial save with `--partial-save` flag; without this flag, test failures continue to hard-fail as before
-- [ ] **SAVE-02**: When `--partial-save` is active and tests fail, docs are saved and a prominent warning is shown in terminal output
-- [ ] **SAVE-03**: Generated documentation includes an explicit note showing "N/M test cases passed" when saved under partial-save conditions
-- [ ] **SAVE-04**: Syntax errors always cause hard failure regardless of `--partial-save` (only test failures trigger partial save)
+- [x] **SAVE-01**: User can opt into partial save with `--partial-save` flag; without this flag, test failures continue to hard-fail as before
+- [x] **SAVE-02**: When `--partial-save` is active and tests fail, docs are saved and a prominent warning is shown in terminal output
+- [x] **SAVE-03**: Generated documentation includes an explicit note showing "N/M test cases passed" when saved under partial-save conditions
+- [x] **SAVE-04**: Syntax errors always cause hard failure regardless of `--partial-save` (only test failures trigger partial save)
 - [ ] **SAVE-05**: Batch processing summary report distinguishes between full success, partial save (tests failed), and full failure
 
 ### UPDATE — Update Mode
@@ -77,10 +77,10 @@
 | CACHE-04 | Phase 3 | Pending |
 | CACHE-05 | Phase 3 | Pending |
 | CACHE-06 | Phase 3 | Pending |
-| SAVE-01 | Phase 2 | Pending |
-| SAVE-02 | Phase 2 | Pending |
-| SAVE-03 | Phase 2 | Pending |
-| SAVE-04 | Phase 2 | Pending |
+| SAVE-01 | Phase 2 | Complete |
+| SAVE-02 | Phase 2 | Complete |
+| SAVE-03 | Phase 2 | Complete |
+| SAVE-04 | Phase 2 | Complete |
 | SAVE-05 | Phase 2 | Pending |
 | UPDATE-01 | Phase 4 | Pending |
 | UPDATE-02 | Phase 4 | Pending |
