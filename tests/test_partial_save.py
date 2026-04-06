@@ -1,14 +1,10 @@
 """Tests for partial-save functionality (SAVE-01 through SAVE-04)."""
 
 import argparse
-import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from algo_atlas.cli.workflows import (
-    generate_docs_with_progress,
     run_workflow,
     verify_solution_with_progress,
 )

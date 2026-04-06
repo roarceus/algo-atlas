@@ -1,11 +1,7 @@
 """Tests for batch processing with partial-save support (SAVE-05)."""
 
 import argparse
-import sys
-from pathlib import Path
-from unittest.mock import MagicMock, call, patch
-
-import pytest
+from unittest.mock import MagicMock, patch
 
 from algo_atlas.cli.batch import (
     BatchResult,
