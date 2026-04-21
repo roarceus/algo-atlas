@@ -28,7 +28,7 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 ### Active
 
 - ✓ Non-interactive mode: pass URL and solution file as positional CLI args — skip all prompts (Validated in Phase 1: Non-Interactive Mode)
-- [ ] Partial save on test failure: save docs with warning instead of hard failing when tests don't pass
+- ✓ Partial save on test failure: save docs with warning instead of hard failing when tests don't pass (Validated in Phase 2: Partial Save)
 - [ ] Problem caching: cache scraped problem data locally, skip network on re-runs for same problem
 - [ ] --update mode: re-generate and overwrite docs for a problem already in vault
 
@@ -44,10 +44,10 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 
 - v1.15.0 on `main` branch; vault repo at `D:\GitHub - Personal\algo-atlas-vault`
 - Project is functional but not yet in regular daily use — goal is to reach a state where it's genuinely useful as a daily habit
-- 3 remaining workflow friction points: (1) re-scraping known problems, (2) hard failures on test edge cases, (3) no way to update existing docs — non-interactive mode (Phase 1) complete
+- 2 remaining workflow friction points: (1) re-scraping known problems, (2) no way to update existing docs — non-interactive mode (Phase 1) and partial save (Phase 2) complete
 - Codebase map available at `.planning/codebase/` for architecture reference
 - CI via GitHub Actions; per-language PRs with semantic release conventions
-- 481 tests across 19 test files; test pattern is rigid 6-class 24-test per language
+- 509 tests across 21 test files; test pattern is rigid 6-class 24-test per language
 
 ## Constraints
 
@@ -64,8 +64,8 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 |----------|-----------|---------|
 | Positional args for URL + file | Turn daily use into a one-liner; no prompts when you know what you're doing | — Pending |
 | Cache scoped to problem slug | Cache key = slug; invalidate if problem data changes | — Pending |
-| Partial save = save + warning, not skip | A doc with warning is more useful than no doc | — Pending |
+| Partial save = save + warning, not skip | A doc with warning is more useful than no doc | Implemented in Phase 2 |
 | --update overwrites vault entry + re-opens PR | Consistent with existing add flow | — Pending |
 
 ---
-*Last updated: 2026-03-26 — Phase 1 (Non-Interactive Mode) complete*
+*Last updated: 2026-04-04 — Phase 2 (Partial Save) complete*

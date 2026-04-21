@@ -261,16 +261,29 @@ def generate_expected_outputs(
 def build_readme_content(
     problem: ProblemData,
     documentation: str,
+    tests_passed: Optional[int] = None,
+    tests_run: Optional[int] = None,
 ) -> str:
     """Build final README content with header.
 
     Args:
         problem: Problem data.
         documentation: Generated documentation markdown.
+        tests_passed: Number of tests passed (for partial-save banner).
+        tests_run: Total tests run (for partial-save banner).
 
     Returns:
         Complete README content.
     """
+    # Build partial-save banner (only when counts explicitly provided)
+    banner = ""
+    if tests_passed is not None and tests_run is not None:
+        banner = (
+            f"> \u26a0\ufe0f **Partial Save** \u2014 "
+            f"{tests_passed}/{tests_run} test cases passed. "
+            f"Solution may be incomplete.\n\n"
+        )
+
     # Add problem header if not present
     header = f"# {problem.number}. {problem.title}\n\n"
     header += f"**Difficulty:** {problem.difficulty}\n\n"
@@ -279,8 +292,10 @@ def build_readme_content(
     header += f"(https://leetcode.com/problems/{problem.slug}/)\n\n"
     header += "---\n\n"
 
-    # Check if documentation already has a title
+    # Assemble final content
     if documentation.startswith("#"):
-        return documentation
+        result = documentation
+    else:
+        result = header + documentation
 
-    return header + documentation
+    return banner + result

@@ -17,6 +17,7 @@ from algo_atlas.cli import (
     parse_batch_file,
 )
 from algo_atlas.cli.workflows import run_workflow
+from algo_atlas.core.verifier import VerificationResult
 
 
 class TestParseArgs:
@@ -143,6 +144,26 @@ class TestParseArgs:
             assert args.dry_run is True
             assert args.url == "https://leetcode.com/problems/two-sum/"
             assert args.file == "sol.py"
+
+    def test_partial_save_flag_default_false(self):
+        """Test --partial-save defaults to False."""
+        with patch.object(sys, "argv", ["algo-atlas"]):
+            args = parse_args()
+            assert args.partial_save is False
+
+    def test_partial_save_flag(self):
+        """Test --partial-save flag sets partial_save to True."""
+        with patch.object(sys, "argv", ["algo-atlas", "--partial-save"]):
+            args = parse_args()
+            assert args.partial_save is True
+
+    def test_batch_partial_save_flag(self):
+        """Test --partial-save flag on batch subcommand."""
+        with patch.object(
+            sys, "argv", ["algo-atlas", "batch", "file.txt", "--partial-save"]
+        ):
+            args = parse_args()
+            assert args.partial_save is True
 
 
 class TestBatchItem:
@@ -352,9 +373,16 @@ class TestRunWorkflowNonInteractive:
 
     @patch("algo_atlas.cli.workflows.save_to_vault")
     @patch("algo_atlas.cli.workflows.generate_docs_with_progress")
-    @patch("algo_atlas.cli.workflows.verify_solution_with_progress", return_value=True)
+    @patch(
+        "algo_atlas.cli.workflows.verify_solution_with_progress",
+        return_value=VerificationResult(
+            syntax_valid=True, tests_run=1, tests_passed=1
+        ),
+    )
     @patch("algo_atlas.cli.workflows.scrape_problem_with_progress")
-    @patch("algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass")
+    @patch(
+        "algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass"
+    )
     @patch("algo_atlas.cli.workflows.get_leetcode_url")
     def test_skips_url_prompt(
         self, mock_get_url, mock_get_code, mock_scrape, mock_verify, mock_gen, mock_save
@@ -390,8 +418,15 @@ class TestRunWorkflowNonInteractive:
         assert result is False
 
     @patch("algo_atlas.cli.workflows.generate_docs_with_progress", return_value="# Doc")
-    @patch("algo_atlas.cli.workflows.verify_solution_with_progress", return_value=False)
-    @patch("algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass")
+    @patch(
+        "algo_atlas.cli.workflows.verify_solution_with_progress",
+        return_value=VerificationResult(
+            syntax_valid=False, syntax_error="SyntaxError"
+        ),
+    )
+    @patch(
+        "algo_atlas.cli.workflows.get_solution_code", return_value="def solution(): pass"
+    )
     @patch("algo_atlas.cli.workflows.scrape_problem_with_progress")
     def test_confirm_suppressed_on_verification_failure(
         self, mock_scrape, mock_get_code, mock_verify, mock_gen

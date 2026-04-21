@@ -33,6 +33,7 @@ class BatchResult:
     success: bool
     problem_title: Optional[str] = None
     error: Optional[str] = None
+    partial_save: bool = False
 
 
 def parse_batch_file(file_path: Path) -> list[BatchItem]:
@@ -154,6 +155,7 @@ def process_batch_item(
     skip_verification: bool = False,
     dry_run: bool = False,
     language: Optional[str] = None,
+    partial_save: bool = False,
 ) -> BatchResult:
     """Process a single batch item.
 
@@ -211,14 +213,57 @@ def process_batch_item(
         )
 
     # Verify solution (unless skipped)
+    verification = None
+    is_partial = False
+
     if not skip_verification:
-        if not verify_solution_with_progress(
+        verification = verify_solution_with_progress(
             logger, solution_code, problem, language=language
-        ):
-            logger.warning("Verification issues detected, continuing anyway...")
+        )
+
+        if not verification.syntax_valid:
+            # Syntax errors ALWAYS hard-fail regardless of --partial-save (SAVE-04)
+            return BatchResult(
+                url=item.url,
+                success=False,
+                problem_title=f"{problem.number}. {problem.title}",
+                error=f"Syntax error: {verification.syntax_error}",
+            )
+
+        if not verification.all_passed and verification.tests_run > 0:
+            if not partial_save:
+                # Default: hard-fail on test failure (SAVE-01)
+                return BatchResult(
+                    url=item.url,
+                    success=False,
+                    problem_title=f"{problem.number}. {problem.title}",
+                    error=f"Tests failed: {verification.tests_passed}/{verification.tests_run} passed",
+                )
+            else:
+                # --partial-save: continue with warning (SAVE-02)
+                logger.warning(
+                    f"Partial save: {verification.tests_passed}/{verification.tests_run} "
+                    f"test cases passed — saving with warning"
+                )
+
+    # Determine partial-save state for doc generation
+    is_partial = (
+        not skip_verification
+        and partial_save
+        and verification is not None
+        and verification.syntax_valid
+        and not verification.all_passed
+        and verification.tests_run > 0
+    )
 
     # Generate documentation
-    documentation = generate_docs_with_progress(logger, problem, solution_code)
+    documentation = generate_docs_with_progress(
+        logger,
+        problem,
+        solution_code,
+        tests_passed=verification.tests_passed if is_partial else None,
+        tests_run=verification.tests_run if is_partial else None,
+    )
     if not documentation:
         return BatchResult(
             url=item.url,
@@ -236,6 +281,7 @@ def process_batch_item(
             url=item.url,
             success=True,
             problem_title=f"{problem.number}. {problem.title}",
+            partial_save=is_partial,
         )
 
     # Save to vault
@@ -252,6 +298,7 @@ def process_batch_item(
             url=item.url,
             success=True,
             problem_title=f"{problem.number}. {problem.title}",
+            partial_save=is_partial,
         )
     else:
         return BatchResult(
@@ -318,6 +365,7 @@ def run_batch(
                     skip_verification=args.skip_verification,
                     dry_run=args.dry_run,
                     language=language,
+                    partial_save=getattr(args, "partial_save", False),
                 )
                 results.append(result)
                 progress.update(task_id, advance=1)
@@ -364,12 +412,15 @@ def display_batch_summary(
     logger.blank()
     logger.header("Batch Processing Summary")
 
-    successful = [r for r in results if r.success]
+    successful = [r for r in results if r.success and not r.partial_save]
+    partial = [r for r in results if r.success and r.partial_save]
     failed = [r for r in results if not r.success]
     skipped = total_items - len(results)
 
     logger.info(f"Total items: {total_items}")
     logger.success(f"Successful: {len(successful)}")
+    if partial:
+        logger.warning(f"Partial saves: {len(partial)}")
     if failed:
         logger.error(f"Failed: {len(failed)}")
     if skipped > 0:
@@ -382,6 +433,14 @@ def display_batch_summary(
         for r in successful:
             title = r.problem_title or r.url
             logger.success(f"  {title}")
+
+    # Show partial save items
+    if partial:
+        logger.blank()
+        logger.info("Partial saves (tests failed, docs saved with warning):")
+        for r in partial:
+            title = r.problem_title or r.url
+            logger.warning(f"  {title}")
 
     # Show failed items with errors
     if failed:
