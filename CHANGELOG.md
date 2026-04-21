@@ -2,6 +2,48 @@
 
 <!-- version list -->
 
+## v1.17.0 (2026-04-21)
+
+### Bug Fixes
+
+- **lint**: Remove unused imports in test_batch and test_partial_save
+  ([`1f001cd`](https://github.com/roarceus/algo-atlas/commit/1f001cdc5617a9bb233d32ad0e5b1a08f36c9eae))
+
+### Documentation
+
+- **02**: Capture phase context
+  ([`29540a8`](https://github.com/roarceus/algo-atlas/commit/29540a8b68b42df5d36f87ba3c6ce4a906d58a8e))
+
+- **02-01**: Complete partial-save core logic plan
+  ([`5cb56b6`](https://github.com/roarceus/algo-atlas/commit/5cb56b6bfe85df7fa4ba0d606fce96c3692ae9b8))
+
+- **02-02**: Complete batch partial-save plan
+  ([`822717e`](https://github.com/roarceus/algo-atlas/commit/822717ed8ef367d54a647bc3769029936df8962f))
+
+- **02-partial-save**: Create phase plan
+  ([`fbeb05e`](https://github.com/roarceus/algo-atlas/commit/fbeb05e81831ba1630114ca48b14874b2be553a4))
+
+- **phase-02**: Complete phase execution
+  ([`d4fde49`](https://github.com/roarceus/algo-atlas/commit/d4fde492b6bbd944d4729736afab10494e5343f9))
+
+- **phase-02**: Evolve PROJECT.md after phase completion
+  ([`f655211`](https://github.com/roarceus/algo-atlas/commit/f6552111b24c0b660c39eace1c0c226dbf3547fe))
+
+- **phase-2**: Add validation strategy
+  ([`05e25c3`](https://github.com/roarceus/algo-atlas/commit/05e25c34f220c38bb5234eb9f6618c2aedc81f8c))
+
+- **phase-2**: Research partial save
+  ([`ebcaaed`](https://github.com/roarceus/algo-atlas/commit/ebcaaed2d6ddfec62e6f5762e8bfb1b02ea546d2))
+
+### Features
+
+- **02-01**: Cherry-pick partial-save core logic from wave-1 worktree
+  ([`3f9fd33`](https://github.com/roarceus/algo-atlas/commit/3f9fd33f64b5f8149001a1babe534f025a985769))
+
+- **02-02**: Extend batch.py for partial-save support and three-bucket summary
+  ([`973b608`](https://github.com/roarceus/algo-atlas/commit/973b608fbb8e3f58feaaad4717df92b9214183fd))
+
+
 ## v1.16.0 (2026-03-27)
 
 ### Chores
