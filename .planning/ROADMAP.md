@@ -61,7 +61,12 @@ Plans:
   3. Running with `--no-cache` forces a fresh scrape and re-caches the result, without touching or deleting other cached entries
   4. A cache entry older than the configured TTL (default 7 days) is treated as a miss — the tool re-scrapes and overwrites it
   5. `algo-atlas status` displays the cache directory path and the count of currently cached problems
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Add cache_ttl_days settings + conftest fixtures + RED tests for CACHE-01..06
+- [ ] 03-02-PLAN.md — Inline cache logic in scrape_problem + thread --no-cache through args/workflows/batch
+- [ ] 03-03-PLAN.md — Add Cache section to `algo-atlas status` (CACHE-06)
 
 ### Phase 4: Update Mode
 **Goal**: Users can re-generate and overwrite documentation for a problem that already exists in their vault
@@ -83,5 +88,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Non-Interactive Mode | 1/2 | Complete    | 2026-03-26 |
 | 2. Partial Save | 2/2 | Complete   | 2026-04-04 |
-| 3. Problem Caching | 0/TBD | Not started | - |
+| 3. Problem Caching | 0/3 | Not started | - |
 | 4. Update Mode | 0/TBD | Not started | - |
