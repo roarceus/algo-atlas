@@ -29,7 +29,7 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 
 - ✓ Non-interactive mode: pass URL and solution file as positional CLI args — skip all prompts (Validated in Phase 1: Non-Interactive Mode)
 - ✓ Partial save on test failure: save docs with warning instead of hard failing when tests don't pass (Validated in Phase 2: Partial Save)
-- [ ] Problem caching: cache scraped problem data locally, skip network on re-runs for same problem
+- ✓ Problem caching: cache scraped problem data locally, skip network on re-runs for same problem (Validated in Phase 3: Problem Caching)
 - [ ] --update mode: re-generate and overwrite docs for a problem already in vault
 
 ### Out of Scope
@@ -44,7 +44,7 @@ Turn a solved LeetCode problem into a documented, committed vault entry with a s
 
 - v1.15.0 on `main` branch; vault repo at `D:\GitHub - Personal\algo-atlas-vault`
 - Project is functional but not yet in regular daily use — goal is to reach a state where it's genuinely useful as a daily habit
-- 2 remaining workflow friction points: (1) re-scraping known problems, (2) no way to update existing docs — non-interactive mode (Phase 1) and partial save (Phase 2) complete
+- 1 remaining workflow friction point: no way to update existing docs — non-interactive mode (Phase 1), partial save (Phase 2), and problem caching (Phase 3) complete
 - Codebase map available at `.planning/codebase/` for architecture reference
 - CI via GitHub Actions; per-language PRs with semantic release conventions
 - 509 tests across 21 test files; test pattern is rigid 6-class 24-test per language

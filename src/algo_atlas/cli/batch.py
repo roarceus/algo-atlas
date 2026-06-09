@@ -156,6 +156,7 @@ def process_batch_item(
     dry_run: bool = False,
     language: Optional[str] = None,
     partial_save: bool = False,
+    no_cache: bool = False,
 ) -> BatchResult:
     """Process a single batch item.
 
@@ -168,6 +169,7 @@ def process_batch_item(
         skip_verification: If True, skip test case verification.
         dry_run: If True, preview output without saving.
         language: Language slug. Defaults to Python when None.
+        no_cache: When True, bypass cache for this item (applies to all batch items uniformly).
 
     Returns:
         BatchResult with processing outcome.
@@ -204,7 +206,9 @@ def process_batch_item(
         )
 
     # Scrape problem
-    problem = scrape_problem_with_progress(logger, item.url, language=language)
+    problem = scrape_problem_with_progress(
+        logger, item.url, language=language, no_cache=no_cache
+    )
     if not problem:
         return BatchResult(
             url=item.url,
@@ -366,6 +370,7 @@ def run_batch(
                     dry_run=args.dry_run,
                     language=language,
                     partial_save=getattr(args, "partial_save", False),
+                    no_cache=getattr(args, "no_cache", False),
                 )
                 results.append(result)
                 progress.update(task_id, advance=1)

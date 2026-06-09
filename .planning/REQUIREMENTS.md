@@ -18,12 +18,12 @@
 
 ### CACHE — Problem Caching
 
-- [ ] **CACHE-01**: After scraping a problem for the first time, problem data is cached to `~/.cache/algo-atlas/problems/{slug}.json`
-- [ ] **CACHE-02**: Re-running the same problem URL reads from cache instead of making a network request to LeetCode
-- [ ] **CACHE-03**: User can bypass cache for a single run with `--no-cache` flag, forcing a fresh scrape without deleting the cache
-- [ ] **CACHE-04**: Cached problem data expires after a configurable TTL (default: 7 days); expired cache triggers a fresh scrape and re-caches
-- [ ] **CACHE-05**: Cache entries include a `fetched_at` timestamp and `cache_version` field for forward compatibility
-- [ ] **CACHE-06**: `algo-atlas status` shows cache directory path and count of currently cached problems
+- [x] **CACHE-01**: After scraping a problem for the first time, problem data is cached to `~/.cache/algo-atlas/problems/{slug}.json`
+- [x] **CACHE-02**: Re-running the same problem URL reads from cache instead of making a network request to LeetCode
+- [x] **CACHE-03**: User can bypass cache for a single run with `--no-cache` flag, forcing a fresh scrape without deleting the cache
+- [x] **CACHE-04**: Cached problem data expires after a configurable TTL (default: 7 days); expired cache triggers a fresh scrape and re-caches
+- [x] **CACHE-05**: Cache entries include a `fetched_at` timestamp and `cache_version` field for forward compatibility
+- [x] **CACHE-06**: `algo-atlas status` shows cache directory path and count of currently cached problems
 
 ### SAVE — Partial Save on Test Failure
 
@@ -71,12 +71,12 @@
 | CLI-03 | Phase 1 | Complete |
 | CLI-04 | Phase 1 | Complete |
 | CLI-05 | Phase 1 | Complete |
-| CACHE-01 | Phase 3 | Pending |
-| CACHE-02 | Phase 3 | Pending |
-| CACHE-03 | Phase 3 | Pending |
-| CACHE-04 | Phase 3 | Pending |
-| CACHE-05 | Phase 3 | Pending |
-| CACHE-06 | Phase 3 | Pending |
+| CACHE-01 | Phase 3 | Complete |
+| CACHE-02 | Phase 3 | Complete |
+| CACHE-03 | Phase 3 | Complete |
+| CACHE-04 | Phase 3 | Complete |
+| CACHE-05 | Phase 3 | Complete |
+| CACHE-06 | Phase 3 | Complete |
 | SAVE-01 | Phase 2 | Complete |
 | SAVE-02 | Phase 2 | Complete |
 | SAVE-03 | Phase 2 | Complete |
