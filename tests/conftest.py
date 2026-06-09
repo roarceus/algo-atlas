@@ -1,7 +1,11 @@
 """Pytest fixtures for AlgoAtlas tests."""
 
+from pathlib import Path
+from unittest.mock import patch
+
 import pytest
 
+from algo_atlas.config.settings import LeetCodeSettings, Settings
 from algo_atlas.core.scraper import ProblemData
 
 
@@ -665,3 +669,45 @@ def mock_graphql_response():
             }
         }
     }
+
+
+@pytest.fixture
+def cache_dir(tmp_path, monkeypatch):
+    """Redirect ~/.cache/algo-atlas/problems to a tmp_path subdirectory.
+
+    Patches pathlib.Path.home so any code under test that does
+    `Path.home() / ".cache" / "algo-atlas" / "problems"` lands in tmp.
+    Yields the resolved problems directory path (NOT created — code under test
+    is responsible for mkdir, per the lazy-creation decision).
+    """
+    fake_home = tmp_path / "home"
+    fake_home.mkdir()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
+    problems_dir = fake_home / ".cache" / "algo-atlas" / "problems"
+    return problems_dir
+
+
+@pytest.fixture
+def no_cache_settings():
+    """Return a Settings factory that patches get_settings() in scraper module.
+
+    Usage in tests:
+        with no_cache_settings(cache_ttl_days=7) as settings:
+            ...  # scrape_problem will see this settings instance
+
+    Yields a context manager so tests can specify TTL inline.
+    """
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _factory(cache_ttl_days: int = 7):
+        settings = Settings(
+            leetcode=LeetCodeSettings(cache_ttl_days=cache_ttl_days),
+        )
+        with patch(
+            "algo_atlas.core.scraper.get_settings",
+            return_value=settings,
+        ):
+            yield settings
+
+    return _factory

@@ -14,6 +14,7 @@ class LeetCodeSettings:
     timeout: int = 30
     max_retries: int = 3
     retry_delay: int = 2
+    cache_ttl_days: int = 7
 
 
 @dataclass
@@ -100,6 +101,7 @@ class Settings:
                 timeout=leetcode_data.get("timeout", 30),
                 max_retries=leetcode_data.get("max_retries", 3),
                 retry_delay=leetcode_data.get("retry_delay", 2),
+                cache_ttl_days=leetcode_data.get("cache_ttl_days", 7),
             ),
             verifier=VerifierSettings(
                 execution_timeout=verifier_data.get("execution_timeout", 5),
