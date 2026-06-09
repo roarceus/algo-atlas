@@ -559,8 +559,20 @@ def run_status(logger) -> None:
     logger.info(f"Default language:    {settings.language.default}")
     logger.info(f"Execution timeout:   {settings.verifier.execution_timeout}s")
     logger.info(f"LeetCode timeout:    {settings.leetcode.timeout}s")
+    logger.info(f"Cache TTL:           {settings.leetcode.cache_ttl_days} days")
     if settings.claude.model:
         logger.info(f"Claude model:        {settings.claude.model}")
+
+    # Cache (CACHE-06)
+    logger.blank()
+    logger.step("Cache")
+    cache_dir = Path.home() / ".cache" / "algo-atlas" / "problems"
+    logger.info(f"Cache directory:   {cache_dir}")
+    if cache_dir.exists():
+        cached_count = len(list(cache_dir.glob("*.json")))
+        logger.info(f"Cached problems:   {cached_count}")
+    else:
+        logger.info("Cached problems:   0 (directory not yet created)")
 
     # Claude CLI
     logger.blank()
