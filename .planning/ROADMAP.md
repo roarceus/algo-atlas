@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Non-Interactive Mode** - Positional CLI args so the tool runs end-to-end without any prompts (completed 2026-03-26)
 - [x] **Phase 2: Partial Save** - Save docs with a warning when tests fail instead of hard-aborting (completed 2026-04-04)
-- [ ] **Phase 3: Problem Caching** - Cache scraped problem data locally to skip the network on re-runs
+- [x] **Phase 3: Problem Caching** - Cache scraped problem data locally to skip the network on re-runs (completed 2026-06-09)
 - [ ] **Phase 4: Update Mode** - Re-generate and overwrite vault docs for an already-documented problem
 
 ## Phase Details
@@ -88,5 +88,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Non-Interactive Mode | 1/2 | Complete    | 2026-03-26 |
 | 2. Partial Save | 2/2 | Complete   | 2026-04-04 |
-| 3. Problem Caching | 2/3 | In Progress|  |
+| 3. Problem Caching | 2/3 | Complete    | 2026-06-09 |
 | 4. Update Mode | 0/TBD | Not started | - |
