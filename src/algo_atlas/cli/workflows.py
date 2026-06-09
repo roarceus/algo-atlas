@@ -47,12 +47,15 @@ def scrape_problem_with_progress(
     logger,
     url: str,
     language: Optional[str] = None,
+    no_cache: bool = False,
 ) -> Optional[ProblemData]:
     """Scrape problem with progress indication.
 
     Args:
         logger: Logger instance.
         url: LeetCode problem URL.
+        language: Language slug. Defaults to Python when None.
+        no_cache: When True, bypass cache read (still re-caches after scrape).
 
     Returns:
         ProblemData or None if failed.
@@ -60,7 +63,7 @@ def scrape_problem_with_progress(
     logger.blank()
 
     with logger.status("Scraping problem from LeetCode..."):
-        problem = scrape_problem(url, language=language)
+        problem = scrape_problem(url, language=language, no_cache=no_cache)
 
     if problem:
         logger.success(
@@ -380,6 +383,7 @@ def run_workflow(
     file: Optional[str] = None,
     non_interactive: bool = False,
     partial_save: bool = False,
+    no_cache: bool = False,
 ) -> bool:
     """Run the main workflow for one problem.
 
@@ -393,6 +397,7 @@ def run_workflow(
             None for interactive.
         non_interactive: If True, suppress confirm() prompts and auto-fail.
         partial_save: If True, save docs with warning when tests fail (SAVE-01/02).
+        no_cache: If True, bypass cache for this run (CACHE-03).
 
     Returns:
         True if workflow completed successfully.
@@ -404,7 +409,9 @@ def run_workflow(
         return False
 
     # Scrape problem
-    problem = scrape_problem_with_progress(logger, url, language=language)
+    problem = scrape_problem_with_progress(
+        logger, url, language=language, no_cache=no_cache
+    )
     if not problem:
         return False
 
@@ -701,6 +708,7 @@ def main():
             file=getattr(args, "file", None),
             non_interactive=True,
             partial_save=getattr(args, "partial_save", False),
+            no_cache=getattr(args, "no_cache", False),
         )
         if not success:
             sys.exit(1)
@@ -717,6 +725,7 @@ def main():
                 dry_run=args.dry_run,
                 language=language,
                 partial_save=getattr(args, "partial_save", False),
+                no_cache=getattr(args, "no_cache", False),
             )
 
             logger.blank()

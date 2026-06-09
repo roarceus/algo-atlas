@@ -72,6 +72,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Save docs to vault even when test cases fail, with a warning",
     )
+    parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Skip cache read for this run; still re-caches after a fresh scrape",
+    )
 
     # Status subcommand
     subparsers.add_parser(
@@ -141,6 +146,11 @@ def parse_args() -> argparse.Namespace:
         "--partial-save",
         action="store_true",
         help="Save docs to vault even when test cases fail, with a warning",
+    )
+    batch_parser.add_argument(
+        "--no-cache",
+        action="store_true",
+        help="Skip cache read for this run; still re-caches after a fresh scrape",
     )
     batch_parser.add_argument(
         "-l",
