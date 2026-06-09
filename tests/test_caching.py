@@ -9,7 +9,7 @@ These tests cover the requirements added in Phase 03. They depend on:
 
 import json
 from datetime import datetime, timedelta, timezone
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from algo_atlas.core.scraper import scrape_problem
 
