@@ -64,8 +64,8 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Add cache_ttl_days settings + conftest fixtures + RED tests for CACHE-01..06
-- [ ] 03-02-PLAN.md — Inline cache logic in scrape_problem + thread --no-cache through args/workflows/batch
+- [x] 03-01-PLAN.md — Add cache_ttl_days settings + conftest fixtures + RED tests for CACHE-01..06
+- [x] 03-02-PLAN.md — Inline cache logic in scrape_problem + thread --no-cache through args/workflows/batch
 - [ ] 03-03-PLAN.md — Add Cache section to `algo-atlas status` (CACHE-06)
 
 ### Phase 4: Update Mode
@@ -88,5 +88,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Non-Interactive Mode | 1/2 | Complete    | 2026-03-26 |
 | 2. Partial Save | 2/2 | Complete   | 2026-04-04 |
-| 3. Problem Caching | 0/3 | Not started | - |
+| 3. Problem Caching | 2/3 | In Progress|  |
 | 4. Update Mode | 0/TBD | Not started | - |

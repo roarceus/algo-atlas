@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.15.0
 milestone_name: milestone
-status: Ready to plan
-stopped_at: Phase 3 context gathered
-last_updated: "2026-06-08T18:32:53.559Z"
+status: Phase complete — ready for verification
+stopped_at: Completed 03-problem-caching-03-PLAN.md
+last_updated: "2026-06-09T21:34:03.414Z"
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 7
+  completed_plans: 6
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** Turn a solved LeetCode problem into a documented, committed vault entry with a single command — no manual steps.
-**Current focus:** Phase 02 — partial-save
+**Current focus:** Phase 03 — problem-caching
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: 03 (problem-caching) — EXECUTING
+Plan: 3 of 3
 
 ## Performance Metrics
 
@@ -50,6 +50,9 @@ Plan: Not started
 | Phase 01-non-interactive-mode P02 | 527079min | 2 tasks | 2 files |
 | Phase 02-partial-save P01 | 20 | 1 tasks | 5 files |
 | Phase 02-partial-save P02 | 20 | 1 tasks | 2 files |
+| Phase 03-problem-caching P01 | 15 | 3 tasks | 3 files |
+| Phase 03-problem-caching P02 | 35 | 2 tasks | 5 files |
+| Phase 03-problem-caching P03 | 15 | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -71,6 +74,14 @@ Recent decisions affecting current work:
 - [Phase 02-partial-save]: Cherry-pick Plan 01 changes into parallel worktree to establish VerificationResult dependency
 - [Phase 02-partial-save]: Patch algo_atlas.cli.input_handlers.get_language_choice not batch module level — run_batch uses local import
 - [Phase 02-partial-save]: is_partial flag computed after verification block to cleanly handle skip_verification=True case
+- [Phase 03-problem-caching]: cache_ttl_days lives on LeetCodeSettings (not a separate CacheSettings dataclass) — per REQUIREMENTS.md open-questions resolution
+- [Phase 03-problem-caching]: cache_dir fixture redirects Path.home via monkeypatch.setattr so no real filesystem writes occur in tests
+- [Phase 03-problem-caching]: no_cache_settings patches algo_atlas.core.scraper.get_settings at use-site, not definition-site
+- [Phase 03-problem-caching]: Cache write always happens after fresh scrape even when no_cache=True — ensures cache is refreshed on forced re-scrape
+- [Phase 03-problem-caching]: code_snippet recomputed from code_snippets_raw on cache hit (Pitfall 2) — one cached entry serves any language request
+- [Phase 03-problem-caching]: CACHE_VERSION = '1' as string — test assertions use == '1'; version bump requires cache migration
+- [Phase 03-problem-caching]: Cache section placed after Settings and before Claude CLI for logical reading order in status output
+- [Phase 03-problem-caching]: Cache TTL line added to Settings section to group all LeetCode-related settings together
 
 ### Pending Todos
 
@@ -84,6 +95,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-06-08T18:32:53.555Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-problem-caching/03-CONTEXT.md
+Last session: 2026-06-09T21:34:03.409Z
+Stopped at: Completed 03-problem-caching-03-PLAN.md
+Resume file: None
