@@ -184,5 +184,5 @@ class TestScrapeProblem:
         """Test scraping failure returns None."""
         mock_request.return_value = None
 
-        result = scrape_problem("https://leetcode.com/problems/two-sum/")
+        result = scrape_problem("https://leetcode.com/problems/two-sum/", no_cache=True)
         assert result is None

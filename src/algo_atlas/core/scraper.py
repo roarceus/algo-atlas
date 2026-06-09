@@ -1,10 +1,14 @@
 """LeetCode problem scraper using GraphQL API."""
 
+import dataclasses
+import json
 import random
 import re
 import time
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from html import unescape
+from pathlib import Path
 from typing import Optional
 
 import requests
@@ -14,6 +18,9 @@ from algo_atlas.utils.logger import get_logger
 
 # LeetCode GraphQL endpoint
 LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
+
+# Cache schema version. Bump when the on-disk JSON shape changes incompatibly.
+CACHE_VERSION = "1"
 
 # User agents for rotation
 USER_AGENTS = [
@@ -295,17 +302,87 @@ def _get_code_snippet(
     return ""
 
 
-def scrape_problem(url: str, language: Optional[str] = None) -> Optional[ProblemData]:
-    """Scrape LeetCode problem data from URL.
+def _get_cache_path(slug: str) -> Path:
+    """Return the cache file path for a given problem slug.
+
+    Path: ~/.cache/algo-atlas/problems/{slug}.json
+    """
+    return Path.home() / ".cache" / "algo-atlas" / "problems" / f"{slug}.json"
+
+
+def _read_cache(cache_path: Path, ttl_days: int) -> Optional[dict]:
+    """Return cached dict if present and within TTL, else None.
+
+    Never raises. Corrupt, unreadable, or expired cache returns None
+    (treated as a miss). Mirrors Pattern 2 in 03-RESEARCH.md.
+    """
+    if not cache_path.exists():
+        return None
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        fetched_at = datetime.fromisoformat(data["fetched_at"])
+        age = datetime.now(timezone.utc) - fetched_at
+        if age > timedelta(days=ttl_days):
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def _dict_to_problem_data(data: dict, language: Optional[str]) -> "ProblemData":
+    """Reconstruct ProblemData from a cache dict, recomputing code_snippet.
+
+    Strips cache metadata keys (fetched_at, cache_version) before construction.
+    Recomputes code_snippet from code_snippets_raw + language so a cached entry
+    works for any language request (Pitfall 2).
+    """
+    problem_fields = {f.name for f in dataclasses.fields(ProblemData)}
+    kwargs = {k: v for k, v in data.items() if k in problem_fields}
+    problem = ProblemData(**kwargs)
+    problem.code_snippet = _get_code_snippet(
+        problem.code_snippets_raw or [], language
+    )
+    return problem
+
+
+def _write_cache(cache_path: Path, problem_data: "ProblemData") -> None:
+    """Write ProblemData to cache file. Never raises — logs at debug on failure."""
+    logger = get_logger()
+    try:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        cache_entry = {
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "cache_version": CACHE_VERSION,
+            **dataclasses.asdict(problem_data),
+        }
+        cache_path.write_text(
+            json.dumps(cache_entry, indent=2), encoding="utf-8"
+        )
+        logger.debug(f"[Cache] WRITE: {problem_data.slug}")
+    except Exception as e:
+        logger.debug(f"[Cache] Write failed (non-fatal): {e}")
+
+
+def scrape_problem(
+    url: str,
+    language: Optional[str] = None,
+    no_cache: bool = False,
+) -> Optional[ProblemData]:
+    """Scrape LeetCode problem data from URL with transparent local cache.
+
+    Cache location: ~/.cache/algo-atlas/problems/{slug}.json
+    TTL: settings.leetcode.cache_ttl_days (default 7)
 
     Args:
         url: LeetCode problem URL.
-        language: Language slug for code snippet selection.
-                  Defaults to Python when None.
+        language: Language slug for code snippet selection. Defaults to Python.
+        no_cache: When True, skip cache read but still write after fresh scrape.
 
     Returns:
         ProblemData if successful, None otherwise.
     """
+    logger = get_logger()
+
     if not validate_leetcode_url(url):
         return None
 
@@ -314,6 +391,17 @@ def scrape_problem(url: str, language: Optional[str] = None) -> Optional[Problem
         return None
 
     settings = get_settings()
+    cache_path = _get_cache_path(slug)
+
+    # Cache read (skipped when no_cache=True) — CACHE-02, CACHE-04
+    if not no_cache:
+        cached = _read_cache(cache_path, settings.leetcode.cache_ttl_days)
+        if cached is not None:
+            logger.debug(f"[Cache] HIT: {slug}")
+            return _dict_to_problem_data(cached, language)
+        logger.debug(f"[Cache] MISS: {slug}")
+
+    # Network request (existing logic unchanged)
     data = _make_request(
         slug=slug,
         timeout=settings.leetcode.timeout,
@@ -334,7 +422,7 @@ def scrape_problem(url: str, language: Optional[str] = None) -> Optional[Problem
     hints = data.get("hints", []) or []
     test_cases = extract_test_cases(data.get("exampleTestcases", ""))
 
-    return ProblemData(
+    problem_data = ProblemData(
         number=int(data.get("questionFrontendId", 0)),
         title=data.get("title", ""),
         slug=data.get("titleSlug", slug),
@@ -348,3 +436,8 @@ def scrape_problem(url: str, language: Optional[str] = None) -> Optional[Problem
         hints=hints,
         code_snippets_raw=code_snippets,
     )
+
+    # Cache write — always after a fresh scrape, even when no_cache=True (CACHE-03)
+    _write_cache(cache_path, problem_data)
+
+    return problem_data
